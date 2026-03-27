@@ -1,0 +1,397 @@
+@extends('layouts.app')
+
+@section('title', 'Home - My Website')
+
+@section('content')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@php
+   $gameName = $game_name;
+   $openTime = \Carbon\Carbon::createFromFormat('g:i a',$game_details['open_time']);
+   $currentTime = \Carbon\Carbon::now();        
+   $typeVal = explode('_',$game_type)[1];
+   $phone = session('user_data')['phone_number'];
+   $gametype = str_replace('_',' ',$game_type);
+   $game_name = str_replace('_',' ',$game_name);
+   $setBidUrl = env('API_BASE_URL').'set_bid_new.php';
+@endphp
+
+<style>
+.points-section {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 12px;
+   margin-bottom: 12px;
+}
+.points-section input,
+.points-section select {
+   flex: 1;
+   font-weight: bold;
+   background: linear-gradient(180deg, #fff, #f9f9f9);
+   border-radius: 25px;
+   box-shadow: inset 2px 2px 4px #0002, inset -2px -2px 4px #fff, 3px 3px 6px #0001;
+   border: 1px solid #ddd;
+   padding: 10px 14px;
+   font-size: 15px;
+}
+.select2-container--default .select2-selection--single {
+   height: 44px !important;
+   border-radius: 25px !important;
+   border: 1px solid #ddd !important;
+   background: linear-gradient(180deg, #fff, #f9f9f9) !important;
+   font-weight: bold;
+   font-size: 15px;
+   display: flex;
+   align-items: center;
+   box-shadow: inset 2px 2px 4px #0002, inset -2px -2px 4px #fff, 3px 3px 6px #0001;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+   color: #333;
+   line-height: 42px;
+   padding-left: 14px;
+   font-weight: bold;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+   height: 100%;
+   right: 10px;
+}
+.add_body { text-align: center; margin: 10px 0; }
+.continue-button {
+   background: linear-gradient(90deg, #ff7b00, #ff5500);
+   color: #fff;
+   border: none;
+   border-radius: 10px;
+   padding: 12px 25px;
+   font-size: 16px;
+   font-weight: bold;
+   cursor: pointer;
+   width: 100%;
+}
+.bids_table_div {
+   max-height: 250px;
+   overflow-y: auto;
+   border: 2px solid orange;
+   border-radius: 12px;
+   padding: 10px;
+   margin-top: 10px;
+   background: #fff;
+}
+.table_header_bid, .table_content_bid {
+   display: grid;
+   grid-template-columns: 1fr 1fr 1fr 50px;
+   padding: 8px;
+   align-items: center;
+}
+.table_header_bid {
+   background: #ffb74d;
+   font-weight: bold;
+   border-radius: 8px;
+}
+.table_content_bid {
+   border-bottom: 1px solid #eee;
+   font-weight: bold;
+}
+.table_content_bid:last-child { border-bottom: none; }
+.remove {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   width: 30px;
+   height: 30px;
+   background: red;
+   border-radius: 50%;
+   cursor: pointer;
+}
+.remove svg { stroke: #fff; }
+.button_container {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   margin-top: 15px;
+   padding: 8px 12px;
+   background: #fff;
+   border-top: 2px solid #ff9800;
+   position: sticky;
+   bottom: 0;
+}
+.footerBid { display: flex; flex-direction: column; text-align: center; font-weight: bold; color: #333; }
+.footerBid_span { font-size: 18px; color: #ff5722; }
+</style>
+
+<div class="main-page"> 
+
+   <!-- Date + Session -->
+   <div class="points-section">
+      <input type="text" readonly value="{{date('d/m/Y')}}">
+      <select id="Open">
+         @if($currentTime<$openTime)
+         <option value="Open">OPEN</option>
+         @endif
+         @if($game_type!='Jodi_Digit' && $game_type!='Full_Sangam')
+         <option value="Close">CLOSE</option>
+         @endif
+      </select>
+   </div>
+
+   <!-- Digit/Pana + Points -->
+   <div class="points-section">
+      @if(!empty($digits))
+         <select id="digit" class="dropdown">
+            <option value="">Enter / Select Digit</option>
+            @foreach($digits as $digit)
+            <option value="{{$digit['value']}}">{{$digit['label']}}</option>
+            @endforeach
+         </select>
+         @if(empty($panas))
+         <input type="hidden" id="pana" value=""/>
+         @endif
+      @endif
+
+      @if(!empty($panas))
+         <select id="pana" class="dropdown">
+            <option value="">Enter / Select Pana</option>
+            @foreach($panas as $pana)
+            <option value="{{$pana['value']}}">{{$pana['label']}}</option>
+            @endforeach
+         </select>
+         @if(empty($digits))
+         <input type="hidden" id="digit" value=""/>
+         @endif
+      @endif
+
+      <input placeholder="Enter Points" type="number" id="points" value="">
+      <input type="hidden" value="{{$typeVal}}" id="valType"/>
+      <input type="hidden" value="{{$game_type}}" id="game_type" />
+   </div>
+
+   <!-- Add Button -->
+   <div class="add_body">
+      <button class="continue-button" id="add_bid">ADD</button>
+   </div>
+
+   <!-- Table -->
+   <div class="bids_table_div">
+      <div class="table_header_bid">
+         <div>Digit/Pana</div>
+         <div>Points</div>
+         <div>Game Type</div>
+         <div>Action</div>
+      </div>
+   </div>
+
+   <!-- Footer Buttons -->
+   <div class="button_container">
+      <div class="footerBid"><span class="footerBid_span" id="total_bids">0</span><span>Bids</span></div>
+      <div class="footerBid"><span class="footerBid_span" id="total_points">0</span><span>Points</span></div>
+      <button class="continue-button" style="width:40%;" onclick="submit_bid_place()">SUBMIT</button>
+   </div>
+</div>
+
+<script>
+let data_row = [];
+let total_bids = 0, total_points = 0;
+
+function updateTotal() {
+   $('#total_bids').text(total_bids);
+   $('#total_points').text(total_points);
+}
+
+function appendBid(type, points, status, index) {
+   total_bids++;
+   total_points += parseInt(points);
+
+   let html = `
+      <div class="table_content_bid" data-index="${index}">
+         <div class="bid">${type}</div>
+         <div class="point">${points}</div>
+         <div style="color: green;">${status}</div>
+         <div class="remove"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      </div>`;
+   $('.bids_table_div').append(html);
+   updateTotal();
+}
+
+$(document).on('click', '#add_bid', function(){
+   let digit = $('#digit').val() || "";
+   let pana = $('#pana').val() || "";
+   let points = $('#points').val();
+   let status = $('#Open').val();
+
+   if(points=="" || points<10) {
+      Swal.fire("Error","Please enter at least 10 points","error");
+      return;
+   }
+
+   let type = digit && pana ? digit+"-"+pana : (digit||pana);
+   let index = data_row.length;
+
+   data_row.push({
+      points_action: points,
+      phone_number: '{{$phone}}',
+      game_name: '{{$game_name}}',
+      game_type: '{{$gametype}}',
+      session: status,
+      open_pana: pana,
+      open_digit: digit,
+      close_pana: "",
+      close_digit: ""
+   });
+
+   appendBid(type, points, status, index);
+   $('#digit,#pana').val(null).trigger('change');
+   $('#points').val('');
+});
+
+$(document).on('click','.remove',function(){
+   let parent = $(this).closest('.table_content_bid');
+   let idx = parent.data("index");
+   let point = parseInt(parent.find('.point').text());
+
+   data_row.splice(idx,1);
+   parent.remove();
+
+   total_bids--;
+   total_points -= point;
+   updateTotal();
+});
+
+function submit_bid_place(){
+   if(data_row.length==0){
+      Swal.fire("Error","Please add at least 1 bid","error");
+      return;
+   }
+   $.ajax({
+      url: '{{$setBidUrl}}',
+      type: "POST",
+      dataType: "json",
+      data: JSON.stringify(data_row),
+      success: function(data){
+         if(data.success=="1"){
+            data_row = [];
+            $('.bids_table_div').html(`<div class="table_header_bid">
+               <div>Digit/Pana</div><div>Points</div><div>Game Type</div><div>Action</div>
+            </div>`);
+            total_bids=0; total_points=0; updateTotal();
+            Swal.fire("Success", data.msg, "success");
+         } else {
+            Swal.fire("Error", "Failed to place bid", "error");
+         }
+      }
+   });
+}
+
+// init select2
+$(document).ready(function(){
+   $('.dropdown').select2({
+      tags: true,           // allow custom input
+      allowClear: true,
+      placeholder: "Enter or Select"
+   });
+});
+</script>
+@endsection
+
+$(document).on('click', '#add_bid', function(){
+   let digit = $('#digit').val() || "";
+   let pana = $('#pana').val() || "";
+   let points = $('#points').val();
+   let sessionVal = $('#Open').val();  // Session = Open/Close
+   let gameType = "{{$gametype}}";
+
+   if(points=="" || points<10) {
+      Swal.fire("Error","Please enter at least 10 points","error");
+      return;
+   }
+
+   // Normalize select2 returned arrays (when tags:true select2 may return array)
+   if(Array.isArray(digit)) digit = digit[0] || "";
+   if(Array.isArray(pana)) pana = pana[0] || "";
+
+   // Prepare fields
+   let openDigit = "";
+   let closeDigit = "";
+   let openPana  = "";
+   let closePana = "";
+
+   // JODI: ALWAYS split into two digits and place into open/close digits
+   if(gameType === "Jodi Digit"){
+      // if user typed something like "12" it's okay; if they typed "1-2" or "1,2" we normalize:
+      let raw = String(digit).replace(/[^0-9]/g,''); // keep numbers only
+      if(raw.length !== 2){
+         Swal.fire("Error","Please enter exactly 2 digits for Jodi (e.g. 12)","error");
+         return;
+      }
+      openDigit  = raw.charAt(0);
+      closeDigit = raw.charAt(1);
+      openPana = "";
+      closePana = "";
+   }
+   else if (gameType.toLowerCase().includes("half sangam")) {
+    if (!digit || !pana) {
+        Swal.fire("Error", "Please enter both Digit and Pana for Half Sangam", "error");
+        return;
+    }
+    openDigit = digit;   // Digit → open_digit
+    closePana = pana;    // Pana → close_pana
+}
+
+else if (gameType.toLowerCase().includes("full sangam")) {
+    if (!digit || !pana) {
+        Swal.fire("Error", "Please enter both Pana values for Full Sangam", "error");
+        return;
+    }
+    openPana  = digit;   // पहला input → open_pana
+    closePana = pana;    // दूसरा input → close_pana
+}
+   // SANGAM: always open
+   else if(gameType.toLowerCase().includes("sangam")){
+      openDigit = digit;
+      openPana  = pana;
+   }
+   // OTHER GAMES: depend on session open/close
+   else {
+      if(sessionVal === "Open"){
+         openDigit = digit;
+         openPana  = pana;
+      } else {
+         closeDigit = digit;
+         closePana  = pana;
+      }
+   }
+
+   // type text for UI
+   let typeText = (digit && pana) ? (digit + " - " + pana) : (digit || pana);
+
+   // unique id
+   let bidId = 'bid_' + Date.now() + '_' + Math.floor(Math.random()*9999);
+
+   // push to array
+   data_row.push({
+      id: bidId,
+      points_action: points,
+      phone_number: '{{$phone}}',
+      game_name: '{{$game_name}}',
+      game_type: gameType,
+      session: sessionVal,
+      open_pana: openPana,
+      open_digit: openDigit,
+      close_pana: closePana,
+      close_digit: closeDigit,
+      typeText: typeText
+   });
+
+   appendBidRow({
+      id: bidId,
+      typeText: typeText,
+      points_action: points,
+      session: sessionVal
+   });
+
+   // reset
+   $('#digit,#pana').val(null).trigger('change');
+   $('#points').val('');
+
+   recalcTotals();
+});

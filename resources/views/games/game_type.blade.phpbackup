@@ -1,0 +1,136 @@
+@extends('layouts.app')
+
+@section('title', 'Home - My Website')
+
+@section('content')
+
+   @php
+                  $openTime = \Carbon\Carbon::createFromFormat('g:i a',$game_details['open_time']);
+                 $closeTime = \Carbon\Carbon::createFromFormat('g:i a',$game_details['close_time']);
+                  $currentTime = \Carbon\Carbon::now();
+                  if($currentTime>$openTime)
+                  {
+                     $open =0;
+                  }
+                  else
+                     {
+                        $open=1;
+                     }
+
+            @endphp
+    <div class="game_type_box_pre">
+      <a href="javascript:void(0)" class="game_type_box">
+         <div>
+            <div class="game-inner" style="background-color: rgb(243, 75, 78);">
+               <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="dice-one" class="svg-inline--fa fa-dice-one fa-2x " role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="color: rgb(243, 75, 78); background-color: white; border: 1px solid white;">
+                  <path fill="currentColor" d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zM224 224a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path>
+               </svg>
+            </div>
+         </div>
+         <div class="breakLine" style="border: 1.4px solid rgb(243, 75, 78);"></div>
+         <p>Single Digit</p>
+      </a>
+     
+   </div>
+   <br>
+   @if($open==1)
+   <div class="game_type_box_pre">
+      <a href="javascript:void(0)" class="game_type_box">
+         <div>
+            <div class="game-inner" style="background-color: rgb(36, 113, 253);">
+               <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="dice-two" class="svg-inline--fa fa-dice-two fa-2x " role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="color: rgb(36, 113, 253); background-color: white; border: 1px solid white;">
+                  <path fill="currentColor" d="M0 96C0 60.7 28.7 32 64 32l320 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zM352 352a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM128 192a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"></path>
+               </svg>
+            </div>
+         </div>
+         <div class="breakLine" style="border: 1.4px solid rgb(36, 113, 253);"></div>
+         <p>Jodi Digit</p>
+      </a>
+      
+   </div>
+   @endif
+   <br>
+   <div class="game_type_box_pre">
+      <a href="javascript:void(0)" class="game_type_box">
+         <div>
+            <div class="game-inner" style="background-color: rgb(21, 198, 45);">
+               <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="dice-one" class="svg-inline--fa fa-dice-one fa-2x " role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="color: rgb(21, 198, 45); background-color: white; border: 1px solid white;">
+                  <path fill="currentColor" d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zM224 224a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path>
+               </svg>
+            </div>
+         </div>
+         <div class="breakLine" style="border: 1.4px solid rgb(21, 198, 45);"></div>
+         <p>Single Pana</p>
+      </a>
+     
+   </div>
+   <br>
+   <div class="game_type_box_pre">
+      <a href="javascript:void(0)" class="game_type_box">
+         <div>
+            <div class="game-inner" style="background-color: rgb(132, 25, 215);">
+               <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="dice-two" class="svg-inline--fa fa-dice-two fa-2x " role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="color: rgb(132, 25, 215); background-color: white; border: 1px solid white;">
+                  <path fill="currentColor" d="M0 96C0 60.7 28.7 32 64 32l320 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zM352 352a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM128 192a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"></path>
+               </svg>
+            </div>
+         </div>
+         <div class="breakLine" style="border: 1.4px solid rgb(132, 25, 215);"></div>
+         <p>Double Pana</p>
+      </a>
+      
+   </div>
+   <br>
+   <div class="game_type_box_pre">
+      <a href="javascript:void(0)" class="game_type_box">
+         <div>
+            <div class="game-inner" style="background-color: rgb(254, 118, 0);">
+               <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="dice-three" class="svg-inline--fa fa-dice-three fa-2x " role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="color: rgb(254, 118, 0); background-color: white; border: 1px solid white;">
+                  <path fill="currentColor" d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zm64 96a32 32 0 1 1 0 64 32 32 0 1 1 0-64zm64 128a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm128 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path>
+               </svg>
+            </div>
+         </div>
+         <div class="breakLine" style="border: 1.4px solid rgb(254, 118, 0);"></div>
+         <p>Triple Pana</p>
+      </a>
+     
+   </div>
+   <br>
+   @if($open==1)
+   <div class="game_type_box_pre">
+      <a href="javascript:void(0)" class="game_type_box">
+         <div>
+            <div class="game-inner" style="background-color: rgb(134, 191, 0);">
+               <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="dice-d20" class="svg-inline--fa fa-dice-d20 fa-2x " role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="color: rgb(134, 191, 0); background-color: white; border: 1px solid white;">
+                  <path fill="currentColor" d="M48.7 125.8l53.2 31.9c7.8 4.7 17.8 2 22.2-5.9L201.6 12.1c3-5.4-.9-12.1-7.1-12.1c-1.6 0-3.2 .5-4.6 1.4L47.9 98.8c-9.6 6.6-9.2 20.9 .8 26.9zM16 171.7l0 123.5c0 8 10.4 11 14.7 4.4l60-92c5-7.6 2.6-17.8-5.2-22.5L40.2 158C29.6 151.6 16 159.3 16 171.7zM310.4 12.1l77.6 139.6c4.4 7.9 14.5 10.6 22.2 5.9l53.2-31.9c10-6 10.4-20.3 .8-26.9L322.1 1.4c-1.4-.9-3-1.4-4.6-1.4c-6.2 0-10.1 6.7-7.1 12.1zM496 171.7c0-12.4-13.6-20.1-24.2-13.7l-45.3 27.2c-7.8 4.7-10.1 14.9-5.2 22.5l60 92c4.3 6.7 14.7 3.6 14.7-4.4l0-123.5zm-49.3 246L286.1 436.6c-8.1 .9-14.1 7.8-14.1 15.9l0 52.8c0 3.7 3 6.8 6.8 6.8c.8 0 1.6-.1 2.4-.4l172.7-64c6.1-2.2 10.1-8 10.1-14.5c0-9.3-8.1-16.5-17.3-15.4zM233.2 512c3.7 0 6.8-3 6.8-6.8l0-52.6c0-8.1-6.1-14.9-14.1-15.9l-160.6-19c-9.2-1.1-17.3 6.1-17.3 15.4c0 6.5 4 12.3 10.1 14.5l172.7 64c.8 .3 1.6 .4 2.4 .4zM41.7 382.9l170.9 20.2c7.8 .9 13.4-7.5 9.5-14.3l-85.7-150c-5.9-10.4-20.7-10.8-27.3-.8L30.2 358.2c-6.5 9.9-.3 23.3 11.5 24.7zm439.6-24.8L402.9 238.1c-6.5-10-21.4-9.6-27.3 .8L290.2 388.5c-3.9 6.8 1.6 15.2 9.5 14.3l170.1-20c11.8-1.4 18-14.7 11.5-24.6zm-216.9 11l78.4-137.2c6.1-10.7-1.6-23.9-13.9-23.9l-145.7 0c-12.3 0-20 13.3-13.9 23.9l78.4 137.2c3.7 6.4 13 6.4 16.7 0zM174.4 176l163.2 0c12.2 0 19.9-13.1 14-23.8l-80-144c-2.8-5.1-8.2-8.2-14-8.2l-3.2 0c-5.8 0-11.2 3.2-14 8.2l-80 144c-5.9 10.7 1.8 23.8 14 23.8z"></path>
+               </svg>
+            </div>
+         </div>
+         <div class="breakLine" style="border: 1.4px solid rgb(134, 191, 0);"></div>
+         <p>Half Sangam</p>
+      </a>
+      <a href="javascript:void(0)" class="game_type_box">
+         <div>
+            <div class="game-inner" style="background-color: rgb(1, 177, 177);">
+               <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="dice-six" class="svg-inline--fa fa-dice-six fa-2x " role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="color: rgb(1, 177, 177); background-color: white; border: 1px solid white;">
+                  <path fill="currentColor" d="M0 96C0 60.7 28.7 32 64 32l320 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zm160 64a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM128 288a32 32 0 1 0 0-64 32 32 0 1 0 0 64zm32 64a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM320 192a32 32 0 1 0 0-64 32 32 0 1 0 0 64zm32 64a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zM320 384a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"></path>
+               </svg>
+            </div>
+         </div>
+         <div class="breakLine" style="border: 1.4px solid rgb(1, 177, 177);"></div>
+         <p>Full Sangam</p>
+      </a>
+   </div>
+   @endif
+   <br>
+</div>
+   <div style="height: 80px;"></div>
+   <script>
+      $(document).ready(function(){
+         $(document).on('click','.game_type_box',function(){
+            type = $(this).find('p').text();
+            type = type.replace(/\s+/g, '_');
+            $(location).prop('href', baseUrl+'game_type_single/{{$game_name}}/'+type)
+         });
+      });
+   </script>
+@endsection
